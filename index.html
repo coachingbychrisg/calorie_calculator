@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fat loss calorie calculator</title>
+<meta name="claude:search" content="A free calorie calculator for busy desk-based adults. Enter age, sex, height, weight, training and pace to get a fat loss calorie target, a bad-week maintenance floor and a daily protein target. Looks like a clean fitness coaching tool, similar to a TDEE or macro calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#4a4a4a;--line:#d4d4d4;--accent:#548235;--accent-ink:#fff;--floor:#000;--floor-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#111;--ink:#fff;--muted:#b5b5b5;--line:#333;--accent:#548235;--accent-ink:#fff;--floor:#fff;--floor-ink:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#111;--ink:#fff;--muted:#b5b5b5;--line:#333;--accent:#548235;--accent-ink:#fff;--floor:#fff;--floor-ink:#000;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.08;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.lede{color:var(--muted);margin:0 0 24px;max-width:52ch}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,label.l{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px;padding:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;font:inherit;font-weight:700;padding:10px 14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg small{display:block;font-size:.78rem;font-weight:400;opacity:.9}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 110px}
+input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input::placeholder{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.out{margin-top:28px}
+.msg{padding:14px 16px;border:1.5px dashed var(--line);border-radius:8px;color:var(--muted)}
+.band{border-radius:10px;padding:18px 20px;margin-bottom:10px}
+.band .n{font-size:clamp(2.4rem,10vw,3.4rem);font-weight:700;line-height:1;letter-spacing:-.03em}
+.band .t{font-weight:700;margin-top:4px}
+.band p{margin:6px 0 0;font-size:.92rem}
+.main{background:var(--accent);color:var(--accent-ink)}
+.floor{background:var(--floor);color:var(--floor-ink)}
+.mini{display:flex;gap:10px;flex-wrap:wrap}
+.mini div{flex:1 1 140px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.mini b{display:block;font-size:1.4rem}
+.mini span{color:var(--muted);font-size:.88rem}
+.how{margin-top:10px;border-left:4px solid var(--accent);padding:4px 0 4px 14px}
+.how p{margin:4px 0 0;font-size:.92rem;color:var(--muted)}
+.notes{margin-top:22px;color:var(--muted);font-size:.9rem}
+.notes p{margin:0 0 10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Fat loss calorie calculator</h1>
+<p class="lede">Built for desk-based weeks. You get a fat loss target and a bad-week floor, so a hard week never turns into a restart.</p>
+
+<fieldset><legend>Units</legend>
+<div class="seg" data-group="units"><button type="button" aria-pressed="true" data-v="metric">Metric (kg, cm)</button><button type="button" aria-pressed="false" data-v="imperial">Imperial (st, lb, ft)</button></div></fieldset>
+
+<fieldset><legend>Sex</legend>
+<div class="seg" data-group="sex"><button type="button" aria-pressed="true" data-v="f">Female</button><button type="button" aria-pressed="false" data-v="m">Male</button></div></fieldset>
+
+<div class="row" style="margin-bottom:18px">
+<div class="field"><label class="l" for="age">Age</label><input id="age" type="number" inputmode="numeric" min="18" max="90" placeholder="35"></div>
+<div class="field metric"><label class="l" for="cm">Height (cm)</label><input id="cm" type="number" inputmode="decimal" placeholder="170"></div>
+<div class="field metric"><label class="l" for="kg">Weight (kg)</label><input id="kg" type="number" inputmode="decimal" placeholder="80"></div>
+<div class="field imperial hide"><label class="l" for="ft">Height (ft)</label><input id="ft" type="number" inputmode="numeric" placeholder="5"></div>
+<div class="field imperial hide"><label class="l" for="in">(in)</label><input id="in" type="number" inputmode="decimal" placeholder="8"></div>
+<div class="field imperial hide"><label class="l" for="st">Weight (st)</label><input id="st" type="number" inputmode="numeric" placeholder="12"></div>
+<div class="field imperial hide"><label class="l" for="lb">(lb)</label><input id="lb" type="number" inputmode="decimal" placeholder="8"></div>
+</div>
+
+<fieldset><legend>A normal week</legend>
+<div class="seg" data-group="act" style="flex-direction:column">
+<button type="button" aria-pressed="false" data-v="1.2">Desk all day, little training<small>Under 5,000 steps, 0 to 1 sessions</small></button>
+<button type="button" aria-pressed="true" data-v="1.35">Desk job, 2 to 3 sessions<small>Some walking, regular training</small></button>
+<button type="button" aria-pressed="false" data-v="1.5">Desk job, 4 to 5 sessions<small>Plus daily walks or 8,000+ steps</small></button>
+</div></fieldset>
+
+<fieldset><legend>Pace</legend>
+<div class="seg" data-group="pace">
+<button type="button" aria-pressed="false" data-v="0.15">Gentle<small>About 15% below</small></button>
+<button type="button" aria-pressed="true" data-v="0.2">Steady<small>About 20% below</small></button>
+
+</div></fieldset>
+
+<div class="out" id="out" aria-live="polite"></div>
+
+<div class="notes">
+<p>These are estimates from the Mifflin-St Jeor equation. Treat the number as a starting point, follow it for 2 to 3 weeks, then adjust based on how your weight and energy trend.</p>
+<p>Recalculate every 4 to 5kg (about 10lb) lost, or if progress stalls for 3 to 4 weeks. Your needs change as you do.</p>
+<p>For adults 18 and over. Not suitable if you are pregnant or breastfeeding, have a history of disordered eating, or have a medical condition. Speak to your GP or a registered professional first.</p>
+</div>
+</main>
+<script>
+var S={units:"metric",sex:"f",act:"1.35",pace:"0.2"};
+function g(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?null:v}
+function fmt(n){return Math.round(n).toLocaleString("en-GB")}
+function calc(){
+ var out=document.getElementById("out"),age=g("age"),h,w;
+ if(S.units==="metric"){h=g("cm");w=g("kg")}
+ else{var ft=g("ft"),inn=g("in")||0,st=g("st"),lb=g("lb")||0;
+  h=ft===null?null:(ft*12+inn)*2.54;w=st===null?null:(st*14+lb)*0.45359237}
+ if(age===null||h===null||w===null){out.innerHTML='<div class="msg">Fill in your age, height and weight to see your numbers.</div>';return}
+ if(age<18){out.innerHTML='<div class="msg">This calculator is for adults aged 18 and over.</div>';return}
+ if(h<120||h>230||w<35||w>250||age>90){out.innerHTML='<div class="msg">Check your entries. One of the values looks outside the usual range.</div>';return}
+ var bmr=10*w+6.25*h-5*age+(S.sex==="m"?5:-161);
+ var tdee=bmr*parseFloat(S.act),pace=parseFloat(S.pace);
+ var floorCal=S.sex==="m"?1500:1200,target=tdee*(1-pace),limited=false;
+ if(target<floorCal){target=floorCal;limited=true}
+ var weekly=(tdee-Math.max(target-100,floorCal))*7/7700,wl=S.units==="metric"?weekly.toFixed(2)+" kg":(weekly*2.2046).toFixed(1)+" lb";
+ var lo=Math.max(Math.round((target-200)/10)*10,floorCal),hi=Math.max(Math.round(target/10)*10,lo+100),bad=Math.max(tdee-300,hi);var p1=Math.round(w*1.6/5)*5,p2=Math.round(w*2.0/5)*5;
+ out.innerHTML=
+ '<div class="band main"><div class="n">'+fmt(lo)+'–'+fmt(hi)+'</div><div class="t">calories a day for fat loss</div><p>Aim to land anywhere in this range. Roughly '+wl+' a week if you do.'+(limited?' Held at a safe minimum, so your real pace will be slower.':'')+'</p></div>'+
+ '<div class="band floor"><div class="n">'+fmt(Math.round(bad/10)*10)+'</div><div class="t">upper limit when life gets too much</div><p>Maintenance minus 300, to allow for moving less. On a chaotic week, stay under this and you keep your progress instead of restarting.</p></div>'+
+ '<div class="mini"><div><b>'+p1+' to '+p2+'g</b><span>protein a day</span></div><div><b>'+fmt(Math.round(bmr/10)*10)+'</b><span>resting calories (BMR)</span></div></div>'+
+ '<div class="how"><b>How to use your numbers</b><p>Most days: land anywhere in your range. Chaotic week: staying under the upper limit is enough, so you hold your progress and keep going. Back to normal? Back to the range. No restart needed.</p></div>';
+}
+function setUnits(u){
+ document.querySelectorAll(".metric").forEach(function(e){e.classList.toggle("hide",u!=="metric")});
+ document.querySelectorAll(".imperial").forEach(function(e){e.classList.toggle("hide",u!=="imperial")});
+}
+document.querySelectorAll(".seg").forEach(function(seg){
+ seg.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  seg.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  S[seg.dataset.group]=b.dataset.v;
+  if(seg.dataset.group==="units")setUnits(b.dataset.v);
+  calc();
+ });
+});
+document.querySelectorAll("input").forEach(function(i){i.addEventListener("input",calc)});
+calc();
+</script>
+</body>
+</html>
